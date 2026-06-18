@@ -1,0 +1,263 @@
+classDiagram
+    direction TB
+
+    %% ─── PACOTE: model ───────────────────────────────────────────────────────
+    class Usuario {
+        -long cpf
+        -String nome
+        -String usuario
+        -int senha
+        +Usuario()
+        +Usuario(cpf, nome, usuario, senha)
+        +getCpf() long
+        +setCpf(cpf)
+        +getNome() String
+        +setNome(nome)
+        +getUsuario() String
+        +setUsuario(usuario)
+        +getSenha() int
+        +setSenha(senha)
+    }
+
+    class Produto {
+        -int idproduto
+        -String nome
+        -String tipo
+        -float valorCompra
+        -float valorVenda
+        -int quantidadeEstoque
+        +Produto()
+        +Produto(id, nome, tipo, vC, vV, qtd)
+        +getIdproduto() int
+        +getNome() String
+        +getTipo() String
+        +getValorCompra() float
+        +getValorVenda() float
+        +getQuantidadeEstoque() int
+        +setters...()
+    }
+
+    class ProdutoSRP {
+        -int idproduto
+        -String nome
+        -String tipo
+        -float valorCompra
+        -float valorVenda
+        -int quantidadeEstoque
+        +ProdutoSRP()
+        +ProdutoSRP(id, nome, tipo, vC, vV, qtd)
+        +calcularMargemLucro() float
+        +getters/setters...()
+    }
+
+    class Venda {
+        -int idvenda
+        -int quantidade
+        -int idusuario
+        -int idproduto
+        +Venda(qtd, idUsr, idProd)
+        +Venda(idV, qtd, idUsr, idProd)
+        +getIdvenda() int
+        +getQuantidade() int
+        +getIdusuario() int
+        +getIdproduto() int
+        +setters...()
+    }
+
+    class Compra {
+        -int idCompra
+        -int quantidade
+        -int idusuario
+        -int idproduto
+        +Compra()
+        +Compra(idC, qtd, idUsr, idProd)
+        +Compra(venda)
+        +getIdCompra() int
+        +getQuantidade() int
+        +getIdusuario() int
+        +getIdproduto() int
+        +setters...()
+    }
+
+    %% ─── PACOTE: controller ──────────────────────────────────────────────────
+    class CtrlUsuario {
+        -Connection connection
+        +CtrlUsuario(connection)
+        +checkUser(username, password) boolean
+        +addUsuario(usuario)
+        +getUsuario(cpf) Usuario
+        +updateUsuario(usuario)
+        +deleteUsuario(cpf)
+    }
+
+    class CtrlProduto {
+        -Connection connection
+        +CtrlProduto(connection)
+        +addProduto(produto)
+        +getProduto(id) Produto
+        +updateProduto(produto)
+        +deleteProduto(id)
+    }
+
+    class CtrlVenda {
+        -Connection connection
+        +CtrlVenda(connection)
+        +registrarVenda(venda)
+        +excluirVenda(idvenda)
+        +getVenda(idvenda) Venda
+    }
+
+    class CtrlCompra {
+        -Connection connection
+        +CtrlCompra(connection)
+        +registrarCompra(compra)
+        +excluirCompra(idcompra)
+        +getCompra(idcompra) Compra
+    }
+
+    class DataFetcher {
+        +getDataCompra()$ ResultSet
+        +getDataVenda()$ ResultSet
+        +getDataUsuario()$ ResultSet
+        +getDataProduto()$ ResultSet
+    }
+
+    class ResultSetTableModel {
+        -ArrayList~Object[]~ data
+        -String[] columnNames
+        +ResultSetTableModel(rs)
+        +getRowCount() int
+        +getColumnCount() int
+        +getValueAt(row, col) Object
+        +getColumnName(col) String
+    }
+
+    %% ─── PACOTE: repository ──────────────────────────────────────────────────
+    class ProdutoRepository {
+        -Connection connection
+        +ProdutoRepository(connection)
+        +salvar(produto)
+        +deletar(id)
+    }
+
+    %% ─── PACOTE: conexaosql ──────────────────────────────────────────────────
+    class DatabaseConnection {
+        -boolean initialized$
+        +getConnection()$ Connection
+        -executeSqlScript(conn, path)$
+        +closeConnection(conn)$
+    }
+
+    %% ─── PACOTE: views ───────────────────────────────────────────────────────
+    class GestorSeller {
+        +main(args)$
+    }
+
+    class LoginBD {
+        +LoginBD()
+        -bt_conectarActionPerformed()
+    }
+
+    class LoginSeller {
+        +LoginSeller()
+        -bt_entrarActionPerformed()
+        -bt_voltarActionPerformed()
+    }
+
+    class Menu {
+        +Menu()
+        -bt_usuarioActionPerformed()
+        -bt_produtoActionPerformed()
+        -bt_compraActionPerformed()
+        -bt_vendaActionPerformed()
+        -bt_loginActionPerformed()
+        -bt_sairActionPerformed()
+    }
+
+    class UsuarioGUI {
+        +UsuarioGUI()
+        -updateTable()
+        -jButton1ActionPerformed()
+        -jButton2ActionPerformed()
+        -jButton3ActionPerformed()
+        -jButton4ActionPerformed()
+    }
+
+    class ProdutoGUI {
+        +ProdutoGUI()
+        -updateTable()
+        -bt_adicionarActionPerformed()
+        -bt_excluirActionPerformed()
+        -bt_pesquisarActionPerformed()
+    }
+
+    class CompraGUI {
+        +CompraGUI()
+        -updateTable()
+        -bt_comprarActionPerformed()
+        -bt_excluirActionPerformed()
+        -bt_pesquisarActionPerformed()
+    }
+
+    class VendaGUI {
+        +VendaGUI()
+        -updateTable()
+        -bt_venderActionPerformed()
+        -bt_excluitActionPerformed()
+        -bt_pesquisarActionPerformed()
+    }
+
+    %% ─── HERANÇA ─────────────────────────────────────────────────────────────
+    AbstractTableModel <|-- ResultSetTableModel
+    JFrame <|-- LoginBD
+    JFrame <|-- LoginSeller
+    JFrame <|-- Menu
+    JFrame <|-- UsuarioGUI
+    JFrame <|-- ProdutoGUI
+    JFrame <|-- CompraGUI
+    JFrame <|-- VendaGUI
+
+    %% ─── DEPENDÊNCIAS / ASSOCIAÇÕES ─────────────────────────────────────────
+    GestorSeller ..> DatabaseConnection : usa
+    GestorSeller ..> LoginBD : abre
+
+    LoginBD ..> DatabaseConnection : configura
+    LoginSeller ..> CtrlUsuario : autentica
+    LoginSeller ..> DatabaseConnection : usa
+
+    Menu ..> UsuarioGUI : abre
+    Menu ..> ProdutoGUI : abre
+    Menu ..> CompraGUI : abre
+    Menu ..> VendaGUI : abre
+    Menu ..> LoginSeller : abre
+
+    UsuarioGUI ..> CtrlUsuario : usa
+    UsuarioGUI ..> DataFetcher : usa
+    UsuarioGUI ..> ResultSetTableModel : usa
+
+    ProdutoGUI ..> CtrlProduto : usa
+    ProdutoGUI ..> DataFetcher : usa
+    ProdutoGUI ..> ResultSetTableModel : usa
+
+    CompraGUI ..> CtrlCompra : usa
+    CompraGUI ..> DataFetcher : usa
+    CompraGUI ..> ResultSetTableModel : usa
+
+    VendaGUI ..> CtrlVenda : usa
+    VendaGUI ..> DataFetcher : usa
+    VendaGUI ..> ResultSetTableModel : usa
+
+    CtrlUsuario ..> Usuario : manipula
+    CtrlProduto ..> Produto : manipula
+    CtrlVenda ..> Venda : manipula
+    CtrlCompra ..> Compra : manipula
+
+    ProdutoRepository ..> ProdutoSRP : persiste
+    ProdutoRepository ..> DatabaseConnection : usa
+
+    DataFetcher ..> DatabaseConnection : usa
+
+    Produto ..> Venda : referenciado em
+    Produto ..> Compra : referenciado em
+    Usuario ..> Venda : referenciado em
+    Usuario ..> Compra : referenciado em

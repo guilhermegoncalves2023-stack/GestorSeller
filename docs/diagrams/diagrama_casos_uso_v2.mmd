@@ -1,0 +1,114 @@
+---
+title: Diagrama de Casos de Uso — Gestor Seller
+---
+flowchart LR
+    %% ─── Atores ──────────────────────────────────────────────────────────────
+    Admin(["👤 Administrador\nDBA / Gestor"])
+    Vendedor(["👤 Vendedor\nSeller"])
+    BD(["🗄️ MySQL"])
+
+    %% ─── Casos de Uso ────────────────────────────────────────────────────────
+    subgraph SYS["Sistema Gestor Seller"]
+        direction TB
+
+        subgraph AUTH["🔐 Autenticação"]
+            direction LR
+            UC01(["Configurar\nconexão BD"])
+            UC02(["Login\nVendedor"])
+            UC03(["Sair"])
+        end
+
+        subgraph GV["👥 Vendedores"]
+            direction LR
+            UC04(["Cadastrar"])
+            UC05(["Consultar"])
+            UC06(["Atualizar"])
+            UC07(["Excluir"])
+            UC08(["Listar"])
+        end
+
+        subgraph GP["📦 Produtos"]
+            direction LR
+            UC09(["Cadastrar"])
+            UC10(["Consultar"])
+            UC11(["Atualizar"])
+            UC12(["Excluir"])
+            UC13(["Listar"])
+            UC14(["Calcular\nMargem"])
+        end
+
+        subgraph GC["🛒 Compras / Entradas"]
+            direction LR
+            UC15(["Registrar\nCompra"])
+            UC16(["Excluir\nCompra"])
+            UC17(["Consultar"])
+            UC18(["Listar"])
+        end
+
+        subgraph GVD["💰 Vendas / Pedidos"]
+            direction LR
+            UC19(["Registrar\nVenda"])
+            UC20(["Excluir\nVenda"])
+            UC21(["Consultar"])
+            UC22(["Listar"])
+        end
+
+        subgraph CE["⚙️ Estoque — automático"]
+            direction LR
+            UC23(["+ Estoque\nna compra"])
+            UC24(["- Estoque\nna venda"])
+            UC25(["Reverter\nna excl. compra"])
+            UC26(["Reverter\nna excl. venda"])
+        end
+    end
+
+    %% ─── Relacionamentos: Admin ──────────────────────────────────────────────
+    Admin --> UC01
+    Admin --> UC04
+    Admin --> UC05
+    Admin --> UC06
+    Admin --> UC07
+    Admin --> UC08
+    Admin --> UC09
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC15
+    Admin --> UC16
+    Admin --> UC17
+    Admin --> UC18
+    Admin --> UC19
+    Admin --> UC20
+    Admin --> UC21
+    Admin --> UC22
+
+    %% ─── Relacionamentos: Vendedor ───────────────────────────────────────────
+    Vendedor --> UC02
+    Vendedor --> UC03
+    Vendedor --> UC13
+    Vendedor --> UC19
+    Vendedor --> UC22
+
+    %% ─── BD ──────────────────────────────────────────────────────────────────
+    UC01 --> BD
+    UC23 --> BD
+    UC24 --> BD
+    UC25 --> BD
+    UC26 --> BD
+
+    %% ─── Include / Extend ────────────────────────────────────────────────────
+    UC15 -.->|"«include»"| UC23
+    UC19 -.->|"«include»"| UC24
+    UC16 -.->|"«include»"| UC25
+    UC20 -.->|"«include»"| UC26
+    UC14 -.->|"«extend»"| UC10
+
+    %% ─── Estilos ─────────────────────────────────────────────────────────────
+    classDef actor fill:#FFF3E0,stroke:#E65100,color:#000
+    classDef uc fill:#E8F0FE,stroke:#4A6FA5,color:#000
+    classDef db fill:#E8F5E9,stroke:#2E7D32,color:#000
+
+    class Admin,Vendedor actor
+    class BD db
+    class UC01,UC02,UC03,UC04,UC05,UC06,UC07,UC08,UC09,UC10,UC11,UC12,UC13,UC14,UC15,UC16,UC17,UC18,UC19,UC20,UC21,UC22,UC23,UC24,UC25,UC26 uc

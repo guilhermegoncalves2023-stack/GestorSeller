@@ -1,0 +1,145 @@
+@startuml GestorSeller_CasosDeUso
+!theme plain
+skinparam backgroundColor #FAFAFA
+skinparam actorStyle awesome
+skinparam usecase {
+    BackgroundColor #E8F0FE
+    BorderColor #4A6FA5
+    FontSize 13
+}
+skinparam actor {
+    BackgroundColor #FFF3E0
+    BorderColor #E65100
+    FontSize 13
+}
+skinparam ArrowColor #4A6FA5
+skinparam packageStyle rectangle
+skinparam packageBackgroundColor #F5F5F5
+skinparam packageBorderColor #BDBDBD
+skinparam noteFontSize 11
+skinparam noteBackgroundColor #FFFDE7
+skinparam noteBorderColor #F9A825
+
+title Diagrama de Casos de Uso — Gestor Seller (Marketplace)
+
+' ─── Atores ────────────────────────────────────────────────────────────────
+actor "Administrador\n(DBA / Gestor)" as Admin
+actor "Vendedor\n(Seller)" as Vendedor
+actor "Sistema\n(MySQL)" as BD
+
+' ─── Sistema ────────────────────────────────────────────────────────────────
+rectangle "**Gestor Seller — Sistema Marketplace**" {
+
+    ' ── Autenticação ──────────────────────────────────────────────────────
+    package "Autenticação" {
+        usecase "Configurar conexão\ncom banco de dados" as UC01
+        usecase "Fazer login\ncomo Vendedor" as UC02
+        usecase "Sair do sistema" as UC03
+    }
+
+    ' ── Gestão de Vendedores ───────────────────────────────────────────────
+    package "Gestão de Vendedores" {
+        usecase "Cadastrar Vendedor" as UC04
+        usecase "Consultar Vendedor\npor CPF" as UC05
+        usecase "Atualizar dados\ndo Vendedor" as UC06
+        usecase "Excluir Vendedor" as UC07
+        usecase "Listar todos\nos Vendedores" as UC08
+    }
+
+    ' ── Gestão de Produtos ────────────────────────────────────────────────
+    package "Gestão de Produtos" {
+        usecase "Cadastrar Produto" as UC09
+        usecase "Consultar Produto\npor ID" as UC10
+        usecase "Atualizar dados\ndo Produto" as UC11
+        usecase "Excluir Produto" as UC12
+        usecase "Listar todos\nos Produtos" as UC13
+        usecase "Calcular margem\nde lucro" as UC14
+    }
+
+    ' ── Gestão de Compras (Entradas de Estoque) ───────────────────────────
+    package "Gestão de Compras (Entradas)" {
+        usecase "Registrar Compra\n(Entrada de Estoque)" as UC15
+        usecase "Excluir Compra\n(Estorno de Entrada)" as UC16
+        usecase "Consultar Compra\npor ID" as UC17
+        usecase "Listar todas\nas Compras" as UC18
+    }
+
+    ' ── Gestão de Vendas (Pedidos) ────────────────────────────────────────
+    package "Gestão de Vendas (Pedidos)" {
+        usecase "Registrar Venda\n(Pedido)" as UC19
+        usecase "Excluir Venda\n(Cancelar Pedido)" as UC20
+        usecase "Consultar Venda\npor ID" as UC21
+        usecase "Listar todas\nas Vendas" as UC22
+    }
+
+    ' ── Controle de Estoque (automático) ─────────────────────────────────
+    package "Controle de Estoque" {
+        usecase "Atualizar estoque\nao registrar compra" as UC23
+        usecase "Atualizar estoque\nao registrar venda" as UC24
+        usecase "Reverter estoque\nao excluir compra" as UC25
+        usecase "Reverter estoque\nao excluir venda" as UC26
+    }
+}
+
+' ─── Relacionamentos: Admin ──────────────────────────────────────────────────
+Admin --> UC01
+Admin --> UC04
+Admin --> UC05
+Admin --> UC06
+Admin --> UC07
+Admin --> UC08
+Admin --> UC09
+Admin --> UC10
+Admin --> UC11
+Admin --> UC12
+Admin --> UC13
+Admin --> UC15
+Admin --> UC16
+Admin --> UC17
+Admin --> UC18
+Admin --> UC19
+Admin --> UC20
+Admin --> UC21
+Admin --> UC22
+
+' ─── Relacionamentos: Vendedor ───────────────────────────────────────────────
+Vendedor --> UC02
+Vendedor --> UC03
+Vendedor --> UC13
+Vendedor --> UC19
+Vendedor --> UC22
+
+' ─── Relacionamentos: BD (Sistema externo) ───────────────────────────────────
+UC01 --> BD
+UC23 --> BD
+UC24 --> BD
+UC25 --> BD
+UC26 --> BD
+
+' ─── Include / Extend ────────────────────────────────────────────────────────
+UC15 ..> UC23 : <<include>>
+UC19 ..> UC24 : <<include>>
+UC16 ..> UC25 : <<include>>
+UC20 ..> UC26 : <<include>>
+UC14 ..> UC10 : <<extend>>
+
+' ─── Notas ───────────────────────────────────────────────────────────────────
+note right of UC02
+  Autenticação via usuário
+  e senha numérica (4 dígitos)
+  armazenada como INT
+end note
+
+note right of UC15
+  Transação atômica:
+  INSERT compra +
+  UPDATE estoque (+qtd)
+end note
+
+note right of UC19
+  Transação atômica:
+  INSERT venda +
+  UPDATE estoque (-qtd)
+end note
+
+@enduml

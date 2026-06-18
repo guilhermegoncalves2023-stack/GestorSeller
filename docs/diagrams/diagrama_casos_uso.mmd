@@ -1,0 +1,109 @@
+---
+title: Diagrama de Casos de Uso — Gestor Seller (Marketplace)
+---
+graph TD
+    %% ─── Atores ──────────────────────────────────────────────────────────────
+    Admin(["👤 Administrador\n(DBA / Gestor)"])
+    Vendedor(["👤 Vendedor\n(Seller)"])
+    BD(["🗄️ Sistema\nMySQL"])
+
+    %% ─── Autenticação ────────────────────────────────────────────────────────
+    subgraph AUTH["🔐 Autenticação"]
+        UC01(["Configurar conexão\ncom banco de dados"])
+        UC02(["Fazer login\ncomo Vendedor"])
+        UC03(["Sair do sistema"])
+    end
+
+    %% ─── Gestão de Vendedores ────────────────────────────────────────────────
+    subgraph GV["👥 Gestão de Vendedores"]
+        UC04(["Cadastrar Vendedor"])
+        UC05(["Consultar Vendedor\npor CPF"])
+        UC06(["Atualizar dados\ndo Vendedor"])
+        UC07(["Excluir Vendedor"])
+        UC08(["Listar Vendedores"])
+    end
+
+    %% ─── Gestão de Produtos ──────────────────────────────────────────────────
+    subgraph GP["📦 Gestão de Produtos"]
+        UC09(["Cadastrar Produto"])
+        UC10(["Consultar Produto\npor ID"])
+        UC11(["Atualizar Produto"])
+        UC12(["Excluir Produto"])
+        UC13(["Listar Produtos"])
+        UC14(["Calcular margem\nde lucro"])
+    end
+
+    %% ─── Gestão de Compras ───────────────────────────────────────────────────
+    subgraph GC["🛒 Gestão de Compras (Entradas)"]
+        UC15(["Registrar Compra\n— Entrada de Estoque —"])
+        UC16(["Excluir Compra\n— Estorno de Entrada —"])
+        UC17(["Consultar Compra\npor ID"])
+        UC18(["Listar Compras"])
+    end
+
+    %% ─── Gestão de Vendas ────────────────────────────────────────────────────
+    subgraph GVD["💰 Gestão de Vendas (Pedidos)"]
+        UC19(["Registrar Venda\n— Pedido —"])
+        UC20(["Excluir Venda\n— Cancelar Pedido —"])
+        UC21(["Consultar Venda\npor ID"])
+        UC22(["Listar Vendas"])
+    end
+
+    %% ─── Controle de Estoque ─────────────────────────────────────────────────
+    subgraph CE["⚙️ Controle de Estoque (automático)"]
+        UC23(["Atualizar estoque\n+qtd ao comprar"])
+        UC24(["Atualizar estoque\n-qtd ao vender"])
+        UC25(["Reverter estoque\nao excluir compra"])
+        UC26(["Reverter estoque\nao excluir venda"])
+    end
+
+    %% ─── Relacionamentos: Admin ──────────────────────────────────────────────
+    Admin --> UC01
+    Admin --> UC04
+    Admin --> UC05
+    Admin --> UC06
+    Admin --> UC07
+    Admin --> UC08
+    Admin --> UC09
+    Admin --> UC10
+    Admin --> UC11
+    Admin --> UC12
+    Admin --> UC13
+    Admin --> UC15
+    Admin --> UC16
+    Admin --> UC17
+    Admin --> UC18
+    Admin --> UC19
+    Admin --> UC20
+    Admin --> UC21
+    Admin --> UC22
+
+    %% ─── Relacionamentos: Vendedor ───────────────────────────────────────────
+    Vendedor --> UC02
+    Vendedor --> UC03
+    Vendedor --> UC13
+    Vendedor --> UC19
+    Vendedor --> UC22
+
+    %% ─── Relacionamentos: BD ─────────────────────────────────────────────────
+    UC01 --> BD
+    UC23 --> BD
+    UC24 --> BD
+    UC25 --> BD
+    UC26 --> BD
+
+    %% ─── Include ─────────────────────────────────────────────────────────────
+    UC15 -.->|include| UC23
+    UC19 -.->|include| UC24
+    UC16 -.->|include| UC25
+    UC20 -.->|include| UC26
+    UC14 -.->|extend| UC10
+
+    %% ─── Estilos ─────────────────────────────────────────────────────────────
+    classDef actor fill:#FFF3E0,stroke:#E65100,color:#000,rx:50
+    classDef usecase fill:#E8F0FE,stroke:#4A6FA5,color:#000
+    classDef system fill:#E8F5E9,stroke:#2E7D32,color:#000
+
+    class Admin,Vendedor actor
+    class BD system
+    class UC01,UC02,UC03,UC04,UC05,UC06,UC07,UC08,UC09,UC10,UC11,UC12,UC13,UC14,UC15,UC16,UC17,UC18,UC19,UC20,UC21,UC22,UC23,UC24,UC25,UC26 usecase

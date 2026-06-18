@@ -1,0 +1,36 @@
+---
+title: Diagrama de Casos de Uso Simplificado — Gestor Seller
+---
+flowchart LR
+    %% ─── Atores ──────────────────────────────────────────────────────────────
+    Admin(["👤 Administrador"])
+    Vendedor(["👤 Vendedor"])
+
+    %% ─── Casos de Uso ────────────────────────────────────────────────────────
+    subgraph Sistema["Sistema Gestor Seller"]
+        direction TB
+        
+        UC1(["Gerenciar Usuários e Produtos\n(CRUD Completo)"])
+        UC2(["Registrar Venda\n(Pedido)"])
+        UC3(["Registrar Compra\n(Entrada de Estoque)"])
+        UC4(["Consultar Relatórios\n(Vendas/Produtos)"])
+        UC5(["Autenticar no Sistema"])
+    end
+
+    %% ─── Relacionamentos ─────────────────────────────────────────────────────
+    Admin --> UC1
+    Admin --> UC2
+    Admin --> UC3
+    Admin --> UC4
+    Admin --> UC5
+
+    Vendedor --> UC2
+    Vendedor --> UC4
+    Vendedor --> UC5
+
+    %% ─── Estilos ─────────────────────────────────────────────────────────────
+    classDef actor fill:#FFF3E0,stroke:#E65100,color:#000
+    classDef uc fill:#E8F0FE,stroke:#4A6FA5,color:#000
+
+    class Admin,Vendedor actor
+    class UC1,UC2,UC3,UC4,UC5 uc
